@@ -19,7 +19,7 @@ class QualitativeAnalyzer:
     """Performs qualitative error analysis on trained humor detection models."""
 
     def __init__(self, dataset_name="Unbiased_PQA", model_filename="Humor_CNN_INC_SUB_Q_T.keras"):
-        self.project_dir = "/Users/sisi/Desktop/Masters_degree/5018/humor-detection"
+        self.project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         self.data_dir = os.path.join(self.project_dir, "data")
         self.models_dir = os.path.join(self.project_dir, "saved_models")
         self.results_dir = os.path.join(self.project_dir, "results")

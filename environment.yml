@@ -77,4 +77,3 @@ dependencies:
       - tensorflow-text==2.21.1
       - threadpoolctl==3.7.0
       - urllib3==2.8.0
-prefix: /home/pstongaa/.conda/envs/humor

@@ -14,3 +14,6 @@ data/
 saved_models/
 checkpoints/
 results/
+
+# Ignore SLURM job logs
+logs/

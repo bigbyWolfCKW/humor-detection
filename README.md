@@ -18,6 +18,25 @@ conda activate humor
 mkdir -p logs results
 ```
 
+## Download the data
+
+Download them before `sbatch` (needs network access):
+
+```bash
+python src/download_data.py
+```
+
+This writes, relative to the repo root:
+
+| Local file | Source |
+|---|---|
+| `data/Humorous.csv` | AWS S3 `Humorous.csv` |
+| `data/Non-humorous-unbiased.csv` | AWS S3 `Non-humorous-unbiased.csv` |
+| `data/Non-humorous-biased.csv` | AWS S3 `Non-humours-biased.csv` (published key is misspelled; saved locally with the name the training scripts expect) |
+| `data/README.txt` | AWS S3 `README.txt` |
+
+Files that already exist are skipped. Pass `--force` to re-download, or `--dest DIR` to choose another folder.
+
 ## Run a job
 
 ```bash

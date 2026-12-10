@@ -28,7 +28,7 @@ tf.config.set_visible_devices([], 'GPU') # CPU stability mode
 class ExperimentConfig:
     """Central configuration for hyperparameters and paths."""
     def __init__(self, epochs=3, batch_size=32, patience=5):
-        self.project_dir = "/Users/sisi/Desktop/Masters_degree/5018/humor-detection"
+        self.project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         self.data_dir = os.path.join(self.project_dir, "data")
         self.saved_models_dir = os.path.join(self.project_dir, "saved_models")
         self.results_dir = os.path.join(self.project_dir, "results")

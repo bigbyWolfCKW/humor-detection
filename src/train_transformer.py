@@ -11,8 +11,8 @@ os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 tf.config.set_visible_devices([], 'GPU')
 
-# Path Configuration
-PROJECT_DIR = "/Users/sisi/Desktop/Masters_degree/5018/humor-detection"
+# Path Configuration (project root is the parent of this src/ file)
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(PROJECT_DIR, "data")
 SAVED_DIR = os.path.join(PROJECT_DIR, "saved_models")
 RESULTS_DIR = os.path.join(PROJECT_DIR, "results")
