@@ -9,7 +9,7 @@ This setup is fully optimized for **NVIDIA H800 (80GB) GPUs** on the HKUST Super
 ## SuperPOD setup
 
 ```bash
-git clone git@github.com:celiatong/humor-detection.git
+git clone https://github.com/celiatong/humor-detection.git
 cd humor-detection
 
 conda env create -f environment.yml
