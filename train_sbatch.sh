@@ -108,15 +108,22 @@ nvidia-smi
 # Load system CUDA if available (as fallback)
 module load cuda 2>/dev/null || module load cuda/12.2 2>/dev/null || true
 
-# Activate Conda Environment
-CONDA_BASE=$(conda info --base 2>/dev/null || echo "$HOME/miniconda3")
-if [ -f "$CONDA_BASE/etc/profile.d/conda.sh" ]; then
-    source "$CONDA_BASE/etc/profile.d/conda.sh"
-else
-    eval "$(conda shell.bash hook 2>/dev/null)"
+# Load the SuperPOD Conda module before discovering its installation.
+if command -v module >/dev/null 2>&1; then
+    module load Anaconda3 || exit $?
 fi
 
-conda activate humor
+# Keep using the existing humor environment.
+CONDA_BASE=$(conda info --base) || exit $?
+if [ -f "$CONDA_BASE/etc/profile.d/conda.sh" ]; then
+    source "$CONDA_BASE/etc/profile.d/conda.sh" || exit $?
+else
+    echo "Cannot find $CONDA_BASE/etc/profile.d/conda.sh" >&2
+    exit 1
+fi
+
+conda activate humor || exit $?
+export KERAS_BACKEND=tensorflow
 
 # ==============================================================================
 # 🚀 FIX: Dynamic path discovery of Conda-installed CUDA/cuDNN libraries
@@ -146,7 +153,14 @@ export PYTHONPATH="${PYTHONPATH}:./src"
 # Verify TensorFlow GPU Detection state
 echo "[INFO] Running GPU Detection Pre-Flight Check..."
 echo "[INFO] Active Python: $(which python)"
-python -c "import tensorflow as tf; print('[INFO] GPUs Detected by TensorFlow:', tf.config.list_physical_devices('GPU'))"
+python - <<'PY' || exit $?
+import tensorflow as tf
+
+gpus = tf.config.list_physical_devices("GPU")
+print("[INFO] GPUs Detected by TensorFlow:", gpus, flush=True)
+if not gpus:
+    raise SystemExit("No TensorFlow GPU detected; stopping instead of training on CPU.")
+PY
 
 # Prepare Directories
 mkdir -p data saved_models results logs

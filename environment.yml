@@ -67,6 +67,7 @@ dependencies:
       - openpyxl==3.1.5
       - opt-einsum==3.4.0
       - optree==0.20.0
+      - pandas==2.3.3
       - protobuf==7.36.2
       - pytz==2026.5
       - pyyaml==6.0.3

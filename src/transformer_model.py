@@ -3,10 +3,9 @@ import numpy as np
 import tensorflow as tf
 import keras_hub
 
-# Force CPU mode for execution stability on Apple Silicon M-series Macs & standard environments
+# Keep GPUs assigned by Slurm visible to TensorFlow.
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
-tf.config.set_visible_devices([], 'GPU')
 
 # ==============================================================================
 # 1. DEBERTA-V3 TEXT PIPELINE PREPROCESSOR

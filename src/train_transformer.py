@@ -6,10 +6,9 @@ import tensorflow as tf
 from sklearn.model_selection import train_test_split
 from transformer_model import DebertaPreprocessor, DebertaHumorModelFactory
 
-# Force CPU mode for Mac stability
+# Keep GPUs assigned by Slurm visible to TensorFlow.
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
-tf.config.set_visible_devices([], 'GPU')
 
 # Path Configuration (project root is the parent of this src/ file)
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

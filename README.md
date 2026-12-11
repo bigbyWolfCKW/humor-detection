@@ -2,7 +2,7 @@
 
 This repository contains the fine-tuning pipeline for humor detection in Product Question Answering (PQA) datasets using **DeBERTa-v3** natively in Keras 3 / TensorFlow.
 
-This setup is fully optimized for **NVIDIA H800 (80GB) GPUs** on the HKUST Superpod, implementing dynamic memory allocation, Tensor-Core-powered **Mixed Precision (float16)**, **Cosine Decay learning rate schedules**, and **Binary Focal Crossentropy Loss**.
+The Slurm launcher requests an **NVIDIA H800 GPU** on the HKUST Superpod and checks that TensorFlow can see it before training. The default baseline uses AdamW and binary cross-entropy. The separate enhanced trainers implement mixed precision, cosine decay and focal loss.
 
 ---
 
@@ -12,11 +12,25 @@ This setup is fully optimized for **NVIDIA H800 (80GB) GPUs** on the HKUST Super
 git clone https://github.com/celiatong/humor-detection.git
 cd humor-detection
 
+module load Anaconda3
 conda env create -f environment.yml
 
 conda activate humor
 mkdir -p logs results
 ```
+
+If `humor` already exists, install the missing TensorFlow and KerasHub dependencies there instead of recreating the environment:
+
+```bash
+module load Anaconda3
+source "$(conda info --base)/etc/profile.d/conda.sh"
+conda activate humor
+python -m pip freeze > "$HOME/humor_before_tensorflow.txt"
+python -m pip install -r requirements.txt
+python -m pip check
+```
+
+The requirements do not request TensorFlow's `and-cuda` extra, so this installation does not explicitly replace an existing PyTorch CUDA dependency stack. TensorFlow GPU visibility is checked inside the allocated Slurm job. If GPU libraries are missing, the job stops rather than silently training on CPU. For a fresh environment that has no CUDA runtime libraries, install `"tensorflow[and-cuda]==2.21.0"` after activating `humor`.
 
 ## Download the data
 
@@ -43,6 +57,10 @@ Files that already exist are skipped. Pass `--force` to re-download, or `--dest 
 sbatch train_sbatch.sh        # Original DeBERTa training
 bash train_sbatch.sh --help  # Report modes and required arguments
 ```
+
+The baseline keeps the original settings in `src/train_transformer.py`: DeBERTa-v3-small with question and product context, maximum length 64, batch size 32, learning rate `1e-4`, and up to five epochs. That entry point does not parse the arguments currently supplied by the launcher. This GPU fix leaves its training parameters, row-stratified data splits and output filenames unchanged.
+
+CPU-only runs remain possible by setting `CUDA_VISIBLE_DEVICES=-1` and running the Python entry point directly. The GPU Slurm launcher intentionally rejects CPU fallback.
 
 - `compare` ranks the three-seed results, saves the winner, and stops.
 - `ablation` reads the saved winner and rebuilds its ablation table.
